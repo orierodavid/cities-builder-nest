@@ -7,6 +7,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cities-builder-nest
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: {
+    google: "__RzZ8tvpjar62F6vNE40pyQeRTOWl99kavU5zu_aPs",
+  },
   title: {
     default: "CB Nest | Smart Estate & Community Management",
     template: "%s | CB Nest",
