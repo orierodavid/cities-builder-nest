@@ -7,18 +7,11 @@ import { supabase, supabaseConfigured } from "../lib/supabase";
 import LoginScreen from "../src/features/auth/LoginScreen";
 import ResidentRegistrationScreen from "../src/features/auth/ResidentRegistrationScreen";
 import SplashScreen from "../components/SplashScreen";
-import { getApiBaseUrl } from "../src/lib/api-url";
 import { subscribeConnectionRestored } from "../src/lib/connection-events";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import AppLogo from "../src/features/shared/AppLogo";
 type Role = "resident" | "security";
 type Membership = { estate_id: string; membership_role: string; status: string };
-type ProfileResponse = {
-  estateMemberships?: Membership[];
-  residentUnits?: { units?: { buildings?: { estate_id?: string } | null } | null }[];
-  globalRoles?: string[];
-  error?: string;
-};
 const normalizeRole = (value?: string | null) => value?.trim().toLowerCase().replace(/-/g, "_") || "";
 type RoleErrorKind = "network" | "access" | "verification";
 class RoleCheckError extends Error {
@@ -36,35 +29,31 @@ const isTransientRoleError = (error: unknown) => {
   const details = (error.name + " " + error.message).toLowerCase();
   const status = (error as Error & { status?: number }).status;
   return error.name === "TypeError" || error.name === "AbortError" ||
-    error.name === "TimeoutError" || details.includes("fetchrequestcanceled") ||
-    details.includes("network request failed") || details.includes("failed to fetch") ||
-    (typeof status === "number" && status >= 500);
+    error.name === "TimeoutError" || details.includes("network request failed") ||
+    details.includes("failed to fetch") || details.includes("fetcherror") ||
+    details.includes("timeout") ||
+    (typeof status === "number" && (status === 408 || status === 429 || status >= 500));
 };
 const wait = (milliseconds: number) => new Promise(resolve => setTimeout(resolve, milliseconds));
-const ROLE_REQUEST_TIMEOUT_MS = 25_000;
-function fetchWithRoleTimeout(
-  input: RequestInfo | URL,
-  init?: RequestInit,
-  timeoutMs = ROLE_REQUEST_TIMEOUT_MS,
-): Promise<Response> {
+const ROLE_REQUEST_TIMEOUT_MS = 12_000;
+
+function withRoleCheckTimeout<T>(operation: Promise<T>, timeoutMs = ROLE_REQUEST_TIMEOUT_MS): Promise<T> {
   return new Promise((resolve, reject) => {
     let settled = false;
     const timeout = setTimeout(() => {
       if (settled) return;
       settled = true;
-      const error = new Error("Role verification request timed out.");
+      const error = new Error("Supabase role verification timed out.");
       error.name = "TimeoutError";
       reject(error);
     }, timeoutMs);
-    // Do not abort native fetch on timeout. Expo Go on iOS can surface
-    // AbortController cancellation as a network failure even when the API
-    // request is still completing. Ignore late results after the timeout.
-    fetch(input, init).then(
-      response => {
+    // Do not abort native fetch on iOS. Ignore late results after the deadline.
+    operation.then(
+      value => {
         if (settled) return;
         settled = true;
         clearTimeout(timeout);
-        resolve(response);
+        resolve(value);
       },
       error => {
         if (settled) return;
@@ -74,6 +63,77 @@ function fetchWithRoleTimeout(
       },
     );
   });
+}
+
+async function resolveSupabaseRole(userId: string): Promise<Role> {
+  // This check runs directly against Supabase. RLS enforces the signed-in
+  // user's identity, active-account guard and current legal-consent guard.
+  // It avoids making the app's initial access gate depend on a separate
+  // Vercel-to-Supabase authentication round trip.
+  const { data: legalStatus, error: legalError } = await supabase.rpc("get_legal_consent_status");
+  if (legalError) {
+    const status = (legalError as typeof legalError & { status?: number }).status;
+    if (status === 401 || status === 403) {
+      throw new RoleCheckError("Your session is no longer authorised. Sign in again.", "access", status);
+    }
+    throw legalError;
+  }
+  if (legalStatus?.requiresAcceptance === true) {
+    throw new RoleCheckError("Please review and accept the latest CB Nest terms to continue.", "access", 403);
+  }
+
+  const [profileResult, roleResult, membershipResult, residentUnitResult] = await Promise.all([
+    supabase.from("users")
+      .select("id, is_active, is_disabled, deleted_at")
+      .eq("id", userId)
+      .maybeSingle(),
+    supabase.from("user_roles")
+      .select("role")
+      .eq("user_id", userId),
+    supabase.from("estate_memberships")
+      .select("estate_id, membership_role, status")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true }),
+    supabase.from("resident_units")
+      .select("unit_id")
+      .eq("resident_user_id", userId)
+      .is("end_date", null),
+  ]);
+
+  const queryError = profileResult.error || roleResult.error || membershipResult.error || residentUnitResult.error;
+  if (queryError) {
+    const status = (queryError as typeof queryError & { status?: number }).status;
+    if (status === 401 || status === 403) {
+      throw new RoleCheckError("Your account is not authorised for mobile access. Sign in again or contact your estate administrator.", "access", status);
+    }
+    throw queryError;
+  }
+
+  const profile = profileResult.data;
+  if (!profile) {
+    throw new RoleCheckError("Your CB Nest account profile could not be found or is disabled. Contact your estate administrator.", "access", 403);
+  }
+  if (profile.is_disabled === true || profile.deleted_at) {
+    throw new RoleCheckError("This CB Nest account is disabled. Contact support if you believe this is an error.", "access", 403);
+  }
+  if (profile.is_active !== true) {
+    throw new RoleCheckError("Your account is awaiting administrator approval. We will email you when it becomes active.", "access", 403);
+  }
+
+  const activeMemberships = (membershipResult.data || [])
+    .filter(membership => membership.status?.trim().toLowerCase() === "active");
+  const roles = new Set(activeMemberships.map(membership => normalizeRole(membership.membership_role)));
+  const hasResidentUnit = (residentUnitResult.data || []).length > 0;
+  const role: Role | null =
+    roles.has("resident") || hasResidentUnit ? "resident" :
+    roles.has("security") ? "security" : null;
+  if (!role) {
+    throw new RoleCheckError(
+      "No active Resident or Security role was found. Facility Manager and Super Admin accounts must use the web portal.",
+      "access",
+    );
+  }
+  return role;
 }
 
 export default function MobileEntryRoute() {
@@ -133,86 +193,27 @@ export default function MobileEntryRoute() {
     return () => { active = false; clearTimeout(sessionTimeout); data.subscription.unsubscribe(); };
   }, []);
 
-  const refreshRole = useCallback((token: string): Promise<Role> => {
+  const refreshRole = useCallback((token: string, userId: string): Promise<Role> => {
     if (roleCheckInFlight.current) {
       const activeCheck = roleCheckInFlight.current;
       if (activeCheck.token === token) return activeCheck.promise;
       return activeCheck.promise.catch(() => null as unknown as Role).then(() => refreshRole(token));
     }
     const run = async (): Promise<Role> => {
-      const apiBaseUrl = getApiBaseUrl();
-      if (!apiBaseUrl) throw new RoleCheckError(
-        "The mobile API address is missing. Set EXPO_PUBLIC_API_URL in apps/mobile/.env, then restart Expo with --clear.",
-        "verification"
-      );
       setCheckingRole(true);
       setRoleError("");
       // Keep network-error state active while automatic recovery is running.
       // Callers clear the error kind only after verification succeeds.
       for (let attempt = 1; attempt <= 3; attempt += 1) {
         try {
-          // Avoid AbortSignal.timeout on iOS: native fetch cancellation was
-          // previously being surfaced as a false role/access failure.
-          console.info("[CB Nest role check] Starting authenticated verification", { attempt, apiBaseUrl });
-          // One-time unauthenticated probe isolates React Native fetch/networking
-          // from bearer-token validation. A 401 is the expected healthy response.
-          if (!roleNetworkProbeDone.current) {
-            roleNetworkProbeDone.current = true;
-            const probeStartedAt = Date.now();
-            console.info("[CB Nest role check] Starting unauthenticated API health probe");
-            try {
-              const probeResponse = await fetchWithRoleTimeout(
-                apiBaseUrl + "/health",
-                { headers: { Accept: "application/json", "Cache-Control": "no-cache" } },
-                8_000,
-              );
-              const healthBody = await probeResponse.json().catch(() => ({})) as {
-                status?: string; service?: string; database?: string; authentication?: string;
-              };
-              console.info("[CB Nest role check] API health probe completed", {
-                httpStatus: probeResponse.status,
-                apiStatus: healthBody.status,
-                service: healthBody.service,
-                database: healthBody.database,
-                authentication: healthBody.authentication,
-                durationMs: Date.now() - probeStartedAt,
-              });
-            } catch (probeError) {
-              console.warn("[CB Nest role check] API health probe failed", {
-                name: probeError instanceof Error ? probeError.name : typeof probeError,
-                message: probeError instanceof Error ? probeError.message : String(probeError),
-                durationMs: Date.now() - probeStartedAt,
-              });
-            }
-          }
-          // /v1/me already returns the authenticated user's active estate memberships
-          // and resident units. A second /v1/estates call repeated the full auth
-          // middleware (token verification, account status and legal consent),
-          // adding latency without contributing any role information.
-          const profileResponse = await fetchWithRoleTimeout(apiBaseUrl + "/v1/me", {
-            headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+          const startedAt = Date.now();
+          console.info("[CB Nest role check] Starting Supabase role verification", { attempt });
+          const role = await withRoleCheckTimeout(resolveSupabaseRole(userId));
+          console.info("[CB Nest role check] Supabase role verification completed", {
+            attempt,
+            durationMs: Date.now() - startedAt,
+            role,
           });
-          console.info("[CB Nest role check] API response status", { attempt, profileStatus: profileResponse.status });
-          if ([401, 403].includes(profileResponse.status)) {
-            throw new RoleCheckError("Your session is not authorised for mobile access. Sign in again or contact your estate administrator.", "access", profileResponse.status);
-          }
-          if (!profileResponse.ok) {
-            const body = await profileResponse.json().catch(() => ({})) as { error?: string };
-            const failure = new Error(body.error || "The CB Nest service could not verify your account.") as Error & { status?: number };
-            failure.status = profileResponse.status;
-            throw failure;
-          }
-          const profileBody = await profileResponse.json() as ProfileResponse;
-          const activeMemberships = (profileBody.estateMemberships || []).filter(m => m.status?.trim().toLowerCase() === "active");
-          const roles = new Set(activeMemberships.map(m => normalizeRole(m.membership_role)));
-          const hasResidentUnit = (profileBody.residentUnits || []).length > 0;
-          const role: Role | null =
-            roles.has("resident") || hasResidentUnit ? "resident" :
-            roles.has("security") ? "security" : null;
-          if (!role) throw new RoleCheckError(
-            "No active Resident or Security role was found. Facility Manager and Super Admin accounts must use the web portal.",
-            "access"
-          );
           return role;
         } catch (error) {
           console.error("[CB Nest role check] Request failed", {
@@ -245,7 +246,7 @@ export default function MobileEntryRoute() {
     setVerifiedRole(null);
     setRoleError("");
     if (!session?.access_token) return () => { active = false; };
-    void refreshRole(session.access_token).then(role => {
+    void refreshRole(session.access_token, session.user.id).then(role => {
       if (active) setVerifiedRole(role);
     }).catch(error => {
       if (active) {
@@ -267,7 +268,7 @@ export default function MobileEntryRoute() {
     const retryRoleCheck = () => {
       if (!active || retryInFlight || AppState.currentState !== "active") return;
       retryInFlight = true;
-      void refreshRole(session.access_token).then((role) => {
+      void refreshRole(session.access_token, session.user.id).then((role) => {
         if (!active) return;
         setVerifiedRole(role);
         setRoleError("");
@@ -355,7 +356,7 @@ export default function MobileEntryRoute() {
         <AppLogo size={72} />
         <Text style={styles.heading}>{roleErrorKind === "access" ? "Mobile access unavailable" : roleErrorKind === "network" ? "Can't connect" : "Unable to verify access"}</Text>
         <Text style={styles.body}>{roleErrorKind === "network" ? "Can't connect, tap to retry. Check your internet connection and try again." : roleError}</Text>
-        <Pressable disabled={checkingRole} onPress={() => void refreshRole(session.access_token).then(role => { setVerifiedRole(role); setRoleError(""); setRoleErrorKind(null); }).catch(e => { setRoleError(e instanceof Error ? e.message : "Role check failed."); setRoleErrorKind(e instanceof RoleCheckError ? e.kind : "verification"); })} style={styles.retry}>
+        <Pressable disabled={checkingRole} onPress={() => void refreshRole(session.access_token, session.user.id).then(role => { setVerifiedRole(role); setRoleError(""); setRoleErrorKind(null); }).catch(e => { setRoleError(e instanceof Error ? e.message : "Role check failed."); setRoleErrorKind(e instanceof RoleCheckError ? e.kind : "verification"); })} style={styles.retry}>
           <Text style={styles.retryText}>{checkingRole ? "CONNECTING..." : "RETRY"}</Text>
         </Pressable>
         <Pressable onPress={() => void supabase.auth.signOut()}><Text style={styles.signOut}>SIGN OUT</Text></Pressable>
