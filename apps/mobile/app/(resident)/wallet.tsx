@@ -8,13 +8,6 @@ import { theme } from '../../src/theme/theme';
 import { loadPendingServiceChargeTotalKobo } from '../../src/lib/pending-service-charge';
 import { readDashboardCacheValue, writeDashboardCacheValue } from '../../src/lib/dashboard-cache';
 
-function PaystackMark() {
-  return <Svg width={34} height={34} viewBox="0 0 34 34">
-    <Circle cx="17" cy="17" r="16" fill="#00C3F7" />
-    <Path d="M9 12h16v3H9zm0 7h16v3H9z" fill="#072654" />
-    <Path d="M12 8h10v3H12zm0 15h10v3H12z" fill="#072654" />
-  </Svg>;
-}
 function SquadMark() {
   return <Svg width={34} height={34} viewBox="0 0 34 34">
     <Rect x="1" y="1" width="32" height="32" rx="10" fill="#E6B93F" />
@@ -178,15 +171,6 @@ export default function WalletScreen() {
           accessibilityLabel="Top up amount in naira"
           style={{ color: theme.text, borderWidth: 1, borderColor: theme.border, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 13, fontSize: 14 }}
         />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 16 }}>
-          <PaystackMark />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: theme.text, fontSize: 14, fontWeight: '800' }}>Paystack Virtual Account</Text>
-            <Text style={{ color: theme.muted, fontSize: 11, marginTop: 3 }}>Not Available</Text>
-          </View>
-          <Text style={{ color: theme.muted, fontSize: 10, fontWeight: '800' }}>NOT AVAILABLE</Text>
-        </View>
-        <View style={{ height: 1, backgroundColor: theme.border, marginVertical: 14 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
           <SquadMark />
           <View style={{ flex: 1 }}>
