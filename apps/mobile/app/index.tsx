@@ -48,17 +48,18 @@ function fetchWithRoleTimeout(
   timeoutMs = ROLE_REQUEST_TIMEOUT_MS,
 ): Promise<Response> {
   return new Promise((resolve, reject) => {
-    const controller = new AbortController();
     let settled = false;
     const timeout = setTimeout(() => {
       if (settled) return;
       settled = true;
       const error = new Error("Role verification request timed out.");
       error.name = "TimeoutError";
-      controller.abort();
       reject(error);
     }, timeoutMs);
-    fetch(input, { ...init, signal: controller.signal }).then(
+    // Do not abort native fetch on timeout. Expo Go on iOS can surface
+    // AbortController cancellation as a network failure even when the API
+    // request is still completing. Ignore late results after the timeout.
+    fetch(input, init).then(
       response => {
         if (settled) return;
         settled = true;
