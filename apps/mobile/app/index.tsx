@@ -11,7 +11,6 @@ import { subscribeConnectionRestored } from "../src/lib/connection-events";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import AppLogo from "../src/features/shared/AppLogo";
 type Role = "resident" | "security";
-type Membership = { estate_id: string; membership_role: string; status: string };
 const normalizeRole = (value?: string | null) => value?.trim().toLowerCase().replace(/-/g, "_") || "";
 type RoleErrorKind = "network" | "access" | "verification";
 class RoleCheckError extends Error {
