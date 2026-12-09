@@ -1,0 +1,5 @@
+.cb-terms-page .policy-section p a{color:#8a6413;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.cb-terms-page .policy-sidebar nav{max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin}
+.cb-terms-page .policy-sidebar nav a{overflow-wrap:anywhere}
+.cb-terms-page .policy-footer-links{gap:13px}
+@media(max-width:650px){.cb-terms-page .policy-sidebar nav{max-height:none;overflow:visible}.cb-terms-page .policy-footer-links{gap:12px}}
