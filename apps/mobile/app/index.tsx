@@ -81,14 +81,11 @@ async function resolveSupabaseRole(userId: string): Promise<Role> {
     throw new RoleCheckError("Please review and accept the latest CB Nest terms to continue.", "access", 403);
   }
 
-  const [profileResult, roleResult, membershipResult, residentUnitResult] = await Promise.all([
+  const [profileResult, membershipResult, residentUnitResult] = await Promise.all([
     supabase.from("users")
       .select("id, is_active, is_disabled, deleted_at")
       .eq("id", userId)
       .maybeSingle(),
-    supabase.from("user_roles")
-      .select("role")
-      .eq("user_id", userId),
     supabase.from("estate_memberships")
       .select("estate_id, membership_role, status")
       .eq("user_id", userId)
@@ -99,7 +96,7 @@ async function resolveSupabaseRole(userId: string): Promise<Role> {
       .is("end_date", null),
   ]);
 
-  const queryError = profileResult.error || roleResult.error || membershipResult.error || residentUnitResult.error;
+  const queryError = profileResult.error || membershipResult.error || residentUnitResult.error;
   if (queryError) {
     const status = (queryError as typeof queryError & { status?: number }).status;
     if (status === 401 || status === 403) {
