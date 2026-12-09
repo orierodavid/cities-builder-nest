@@ -78,3 +78,10 @@
   .cb-landing .mobile-app-card{grid-template-columns:minmax(125px,.8fr) minmax(0,1.2fr);gap:12px;padding:12px}
   .cb-landing .mobile-app-visual{height:auto;aspect-ratio:675/646}
 }
+
+
+/* Homepage footer navigation */
+.cb-landing .footer-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cb-landing .footer-links a{color:#d5c9aa;font-size:.78rem;font-weight:600}
+.cb-landing .footer-links a:hover{color:var(--gold-light);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){.cb-landing .footer-links{width:100%;gap:12px 18px}.cb-landing .footer-links a{font-size:.76rem}}
