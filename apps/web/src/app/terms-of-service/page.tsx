@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/components/landing-page.css";
+import "../privacy-policy/privacy-policy.css";
 import "./terms-of-service.css";
 
 export const metadata: Metadata = {
