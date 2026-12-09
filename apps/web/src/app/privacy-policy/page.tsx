@@ -96,7 +96,7 @@ export default function PrivacyPolicyPage() {
         <div className="container footer-inner">
           <a href="/" className="logo" aria-label="CB Nest home"><img src="/IMG_9873.png" alt="CB Nest Ltd" /></a>
           <div className="policy-footer-brand"><strong>CB Nest</strong><span>Building Smarter and Safer Communities, One Step at a Time.</span></div>
-          <div className="policy-footer-links"><a href="/">Home</a><a href="/privacy-policy" aria-current="page">Privacy Policy</a><a href="/delete-account">Delete Account</a><a href="mailto:info@cbnestltd.com">Contact</a></div>
+          <div className="policy-footer-links"><a href="/">Home</a><a href="/terms-of-service">Terms of Service</a><a href="/privacy-policy" aria-current="page">Privacy Policy</a><a href="/delete-account">Delete Account</a><a href="mailto:info@cbnestltd.com">Contact</a></div>
           <a className="footer-email" href="mailto:info@cbnestltd.com">info@cbnestltd.com</a>
           <p className="copy">© {new Date().getFullYear()} CB Nest Ltd. All rights reserved.</p>
         </div>
