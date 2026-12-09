@@ -197,7 +197,7 @@ export default function MobileEntryRoute() {
     if (roleCheckInFlight.current) {
       const activeCheck = roleCheckInFlight.current;
       if (activeCheck.token === token) return activeCheck.promise;
-      return activeCheck.promise.catch(() => null as unknown as Role).then(() => refreshRole(token));
+      return activeCheck.promise.catch(() => null as unknown as Role).then(() => refreshRole(token, userId));
     }
     const run = async (): Promise<Role> => {
       setCheckingRole(true);
