@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "@/components/landing-page.css";
-import "./privacy-policy.css";
+import "../privacy-policy/privacy-policy.css";
 
 export const metadata: Metadata = {
   title: "Request Account Deletion",
