@@ -1,0 +1,71 @@
+/* Branded privacy policy page — aligned with the CB Nest website header, logo and gold/black identity. */
+.cb-policy-page{background:#f8f7f3;color:#191919;min-height:100vh}
+.cb-policy-page .policy-site-header{position:relative;inset:auto;height:84px;background:#080808;border-bottom:1px solid #3a2e12}
+.cb-policy-page .policy-site-header .container{max-width:1280px}
+.cb-policy-page .policy-site-header .logo{width:62px;height:62px}
+.cb-policy-page .policy-nav{margin-left:auto}
+.cb-policy-page .policy-nav>ul{gap:clamp(12px,1.55vw,23px)}
+.cb-policy-page .policy-nav a{font-size:clamp(10px,.78vw,12px);white-space:nowrap}
+.cb-policy-page .policy-header-cta{display:inline-flex;align-items:center;gap:12px;margin-left:22px;padding:11px 15px;border-radius:6px;background:#FBCC0D;color:#17130a;font-size:11px;font-weight:800;white-space:nowrap}
+.cb-policy-page .policy-header-cta span{font-size:16px}
+.cb-policy-page .policy-hero{position:relative;isolation:isolate;overflow:hidden;background:#090909;color:#fff;padding:68px 0 58px;border-bottom:4px solid #d9a93f}
+.cb-policy-page .policy-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 25%,rgba(217,169,63,.18),transparent 35%),linear-gradient(110deg,#080808 0%,#111 70%,#1c170c 100%)}
+.cb-policy-page .policy-hero-inner{position:relative;z-index:1;max-width:1120px}
+.cb-policy-page .policy-eyebrow,.cb-policy-page .policy-section-kicker{font-size:10px;font-weight:850;letter-spacing:2px;color:#d9a93f}
+.cb-policy-page .policy-hero h1{margin:17px 0 12px;font-size:clamp(42px,6vw,68px);line-height:1.03;letter-spacing:-2.5px;font-weight:800}
+.cb-policy-page .policy-hero h1 span{color:#d9a93f}
+.cb-policy-page .policy-hero-copy{max-width:590px;color:#c9c5bb;font-size:15px;line-height:1.75}
+.cb-policy-page .policy-meta{display:flex;flex-wrap:wrap;gap:24px;margin-top:27px;color:#b5ad9a;font-size:11px}
+.cb-policy-page .policy-meta span{display:inline-flex;align-items:center;gap:8px}
+.cb-policy-page .policy-meta i{width:7px;height:7px;border-radius:50%;background:#d9a93f;display:inline-block}
+.cb-policy-page .policy-hero-mark{position:absolute;right:max(6vw,calc((100vw - 1120px)/2));bottom:-55px;font-size:clamp(150px,23vw,280px);line-height:1;font-weight:900;letter-spacing:-.1em;color:rgba(217,169,63,.055);pointer-events:none}
+.cb-policy-page .policy-layout{max-width:1180px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:54px;padding-top:54px;padding-bottom:80px;align-items:start}
+.cb-policy-page .policy-sidebar{position:sticky;top:24px}
+.cb-policy-page .policy-sidebar-card{background:#fff;border:1px solid #e9e4d8;border-radius:10px;padding:22px 18px;box-shadow:0 8px 28px rgba(33,25,8,.04)}
+.cb-policy-page .policy-sidebar-kicker{display:block;margin-bottom:16px;color:#98721c;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.cb-policy-page .policy-sidebar nav{display:grid;gap:2px}
+.cb-policy-page .policy-sidebar nav a{display:flex;align-items:baseline;gap:9px;padding:8px 7px;border-radius:5px;color:#5f5a50;font-size:11px;line-height:1.45;transition:background .15s,color .15s}
+.cb-policy-page .policy-sidebar nav a:hover{background:#fbf5e5;color:#765714}
+.cb-policy-page .policy-sidebar nav a span{flex:none;color:#b08a35;font-size:9px;font-weight:800}
+.cb-policy-page .policy-sidebar nav a:first-child{color:#171717;font-weight:750}
+.cb-policy-page .policy-sidebar-help{display:grid;gap:7px;margin-top:19px;padding:15px 8px 2px;border-top:1px solid #eee8da}
+.cb-policy-page .policy-sidebar-help span{color:#888;font-size:10px}
+.cb-policy-page .policy-sidebar-help a{color:#8a6413;font-size:11px;font-weight:800}
+.cb-policy-page .policy-document{min-width:0;background:#fff;border:1px solid #eae6dd;border-radius:12px;padding:clamp(25px,4vw,52px);box-shadow:0 10px 35px rgba(33,25,8,.045)}
+.cb-policy-page .policy-overview{padding-bottom:31px;border-bottom:1px solid #eee9df}
+.cb-policy-page .policy-overview h2{margin:12px 0 12px;color:#171717;font-size:clamp(23px,3vw,31px);letter-spacing:-.8px;line-height:1.2}
+.cb-policy-page .policy-overview>p,.cb-policy-page .policy-section p,.cb-policy-page .policy-contact-card>p{color:#625f58;font-size:13px;line-height:1.9}
+.cb-policy-page .policy-summary{display:flex;align-items:flex-start;gap:13px;margin-top:23px;padding:17px 18px;background:#fff9e9;border:1px solid #f0e3bf;border-left:3px solid #d9a93f;border-radius:7px}
+.cb-policy-page .policy-summary-icon{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#d9a93f;color:#17130a;font-size:13px;font-weight:900}
+.cb-policy-page .policy-summary p{margin:0;color:#655a3d;font-size:12px;line-height:1.75}
+.cb-policy-page .policy-summary strong{display:block;margin-bottom:3px;color:#2b2518;font-size:12px}
+.cb-policy-page .policy-section{display:grid;grid-template-columns:38px minmax(0,1fr);gap:16px;padding:25px 0;border-bottom:1px solid #f0ede7;scroll-margin-top:24px}
+.cb-policy-page .policy-section-number{display:grid;place-items:center;width:34px;height:34px;border:1px solid #eadcb7;border-radius:7px;background:#fffaf0;color:#a17a20;font-size:10px;font-weight:900}
+.cb-policy-page .policy-section h2{margin:3px 0 9px;color:#1d1c19;font-size:17px;line-height:1.35;letter-spacing:-.2px}
+.cb-policy-page .policy-section p a{color:#8a6413;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.cb-policy-page .policy-contact-card{margin-top:30px;padding:25px;border-radius:9px;background:#101010;color:#fff;scroll-margin-top:24px}
+.cb-policy-page .policy-contact-top{display:flex;align-items:center;justify-content:space-between}
+.cb-policy-page .policy-contact-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #5c4a22;border-radius:50%;color:#d9a93f}
+.cb-policy-page .policy-contact-card h2{margin:15px 0 8px;color:#fff;font-size:23px;letter-spacing:-.5px}
+.cb-policy-page .policy-contact-card>p{max-width:550px;color:#bcb6a9;font-size:12px}
+.cb-policy-page .policy-contact-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px;padding-top:20px;border-top:1px solid #373124}
+.cb-policy-page .policy-contact-details>div{display:grid;gap:6px;align-content:start}
+.cb-policy-page .policy-contact-details span{color:#c9a64e;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.cb-policy-page .policy-contact-details strong,.cb-policy-page .policy-contact-details a{color:#f3f0e8;font-size:11px;font-weight:750;overflow-wrap:anywhere}
+.cb-policy-page .policy-contact-details small{color:#aaa397;font-size:10px}
+.cb-policy-page .policy-disclaimer{margin:20px 0 0;color:#8c877e;font-size:10px;line-height:1.7}
+.cb-policy-page .policy-footer{padding:26px 0;background:#050505;border-top:1px solid #3a2e12}
+.cb-policy-page .policy-footer .container{max-width:1280px}
+.cb-policy-page .policy-footer .footer-inner{justify-content:flex-start;gap:14px 22px}
+.cb-policy-page .policy-footer-brand{display:grid;gap:5px;margin-right:auto}
+.cb-policy-page .policy-footer-brand strong{color:#fff;font-size:14px}
+.cb-policy-page .policy-footer-brand span{color:#aaa18e;font-size:10px}
+.cb-policy-page .policy-footer-links{display:flex;gap:17px;flex-wrap:wrap}
+.cb-policy-page .policy-footer-links a{color:#d5c9aa;font-size:10px}
+.cb-policy-page .policy-footer-links a:hover{color:#FBCC0D}
+.cb-policy-page .policy-footer .footer-email{font-size:10px}
+.cb-policy-page .policy-footer .copy{width:100%;padding-top:14px;border-top:1px solid #292316;color:#8f8878;font-size:9px}
+@media(max-width:1100px){.cb-policy-page .policy-nav>ul{gap:12px}.cb-policy-page .policy-nav a{font-size:10px}.cb-policy-page .policy-header-cta{margin-left:12px;padding:10px}}
+@media(max-width:900px){.cb-policy-page .policy-site-header{height:76px}.cb-policy-page .policy-nav{display:none}.cb-policy-page .policy-header-cta{margin-left:auto}.cb-policy-page .policy-layout{grid-template-columns:210px minmax(0,1fr);gap:25px}.cb-policy-page .policy-sidebar-card{padding:17px 12px}}
+@media(max-width:650px){.cb-policy-page .policy-hero{padding:49px 0 43px}.cb-policy-page .policy-hero h1{letter-spacing:-1.5px}.cb-policy-page .policy-hero-copy{font-size:13px}.cb-policy-page .policy-layout{display:block;padding-top:24px;padding-bottom:48px}.cb-policy-page .policy-sidebar{position:static;margin-bottom:16px}.cb-policy-page .policy-sidebar-card{padding:15px}.cb-policy-page .policy-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}.cb-policy-page .policy-sidebar nav a{font-size:10px;padding:6px 5px}.cb-policy-page .policy-sidebar-help{display:flex;justify-content:space-between;align-items:center}.cb-policy-page .policy-document{padding:23px 17px}.cb-policy-page .policy-overview h2{font-size:23px}.cb-policy-page .policy-section{grid-template-columns:29px minmax(0,1fr);gap:10px;padding:20px 0}.cb-policy-page .policy-section-number{width:28px;height:28px;font-size:9px}.cb-policy-page .policy-section h2{font-size:15px}.cb-policy-page .policy-section p,.cb-policy-page .policy-overview>p{font-size:12px;line-height:1.8}.cb-policy-page .policy-contact-card{padding:20px 16px}.cb-policy-page .policy-contact-card h2{font-size:20px}.cb-policy-page .policy-contact-details{grid-template-columns:1fr;gap:16px}.cb-policy-page .policy-footer .footer-inner{align-items:flex-start}.cb-policy-page .policy-footer-brand{width:calc(100% - 75px)}.cb-policy-page .policy-footer-links{width:100%;order:3}.cb-policy-page .policy-footer .footer-email{order:4}}
+@media(prefers-reduced-motion:reduce){.cb-policy-page *{scroll-behavior:auto!important;transition:none!important}}
