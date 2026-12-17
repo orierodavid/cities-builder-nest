@@ -83,7 +83,7 @@ export default function LandingPage() {
         </div>
         <div className="app-download-panel">
           <div><span className="app-kicker">Now available on Google Play</span><h3>Get the CB Nest mobile app</h3><p>Download CB Nest on Google Play. Apple App Store availability will be announced when the app is published.</p></div>
-          <div className="store-badges" aria-label="Mobile app stores — coming soon">
+          <div className="store-badges" aria-label="Mobile app stores">
             <a className="store-badge" href="https://play.google.com/store/apps/details?id=com.citiesbuilder.nest" target="_blank" rel="noopener noreferrer" aria-label="Download CB Nest on Google Play"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3.8c-.5.5-.8 1.2-.8 2.2v20c0 1 .3 1.7.8 2.2L17 16 5 3.8Z" fill="#34A853"/><path d="m5 3.8 15.1 8.7-3.1 3.5L5 3.8Z" fill="#4285F4"/><path d="m5 28.2 12-12.2 3.1 3.5L5 28.2Z" fill="#EA4335"/><path d="m17 16 3.1-3.5 6.2 3.6c1.2.7 1.2 1.2 0 1.9l-6.2 3.5L17 16Z" fill="#FBBC04"/></svg><span><small>GET IT ON</small><strong>Google Play</strong><em>Download now</em></span></a>
             <div className="store-badge" aria-label="Apple App Store — coming soon"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M22.7 17.1c0-3 2.4-4.4 2.5-4.5-1.4-2-3.6-2.3-4.4-2.3-1.9-.2-3.7 1.1-4.7 1.1s-2.5-1.1-4.1-1.1c-2.1 0-4 1.2-5.1 3.1-2.2 3.8-.6 9.4 1.5 12.4 1 1.5 2.2 3.1 3.8 3 1.5-.1 2.1-1 4-1s2.5 1 4.1 1c1.7 0 2.7-1.5 3.7-3 1.2-1.7 1.7-3.4 1.7-3.5-.1 0-3-.1-3-5.2ZM19.6 8.3c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.9-3.6 1.9-.8.9-1.5 2.3-1.3 3.7 1.4.1 2.8-.7 3.7-1.8Z"/></svg><span><small>DOWNLOAD ON THE</small><strong>App Store</strong><em>Coming soon</em></span></div>
           </div>
