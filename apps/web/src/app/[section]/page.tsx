@@ -1,7 +1,7 @@
 "use client";
 import PortalFrame from "@/components/PortalFrame";
 import { useParams } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import SettingsPage from "./SettingsPage";
 import ProfilePage from "./ProfilePage";
@@ -215,6 +215,8 @@ function UsersPage() {
  const [pendingVenueEvents,setPendingVenueEvents]=useState<Array<{id:string;title:string;venue:string;starts_at:string;created_at:string;venue_approval_publish_requested:boolean}>>([]);
  const [approvingUserId,setApprovingUserId]=useState<string|null>(null);
  const [selectedEstate,setSelectedEstate]=useState("");
+ const selectedEstateRef=useRef(selectedEstate);
+ selectedEstateRef.current=selectedEstate;
  const [filterEstate,setFilterEstate]=useState("");
  const [isAdmin,setIsAdmin]=useState(false);
  const [currentUserId,setCurrentUserId]=useState<string|null>(null);
@@ -259,7 +261,8 @@ function UsersPage() {
   setEstates(list);
   const {data:membershipEstateRows}=list.length?await supabase.from("estate_memberships").select("estate_id").in("estate_id",list.map(x=>x.id)).limit(1):{data:[]};
   const estateWithUsers=(membershipEstateRows||[])[0]?.estate_id||"";
-  const estateId=selectedEstate&&list.some(x=>x.id===selectedEstate)?selectedEstate:(admin?(estateWithUsers||list[0]?.id||""):(list[0]?.id||""));
+  const currentSelectedEstate=selectedEstateRef.current;
+  const estateId=currentSelectedEstate&&list.some(x=>x.id===currentSelectedEstate)?currentSelectedEstate:(admin?(estateWithUsers||list[0]?.id||""):(list[0]?.id||""));
   setSelectedEstate(estateId);
   if(estateId){
    const approvalEstateIds=admin?list.map(x=>x.id):[...new Set((ownMemberships||[]).filter((x:{membership_role:string})=>x.membership_role==="facility_manager").map((x:{estate_id:string})=>x.estate_id))].filter(id=>list.some(x=>x.id===id));
@@ -297,7 +300,7 @@ function UsersPage() {
    }
   } else { setMemberships([]); setPendingResidents([]); setPendingVenueEvents([]); }
   setLoading(false);
- },[selectedEstate]);
+ },[]);
 
  useEffect(()=>{void load();},[load]);
  const visible=useMemo(()=>memberships.filter(m=>{
@@ -359,8 +362,11 @@ function UsersPage() {
    body:{estateId:membership.estate_id,userId:membership.user_id,password:nextPassword}
   });
   if(invokeError||data?.error){
-   let message="Password could not be updated. Please try again.";
-   
+   const message=typeof data?.message==="string"&&data.message.trim()
+    ?data.message
+    :typeof data?.error==="string"&&data.error.trim()
+     ?data.error.replaceAll("_"," ")
+     :invokeError?.message||"Password could not be updated. Please try again.";
    setError(message);setSendingPasswordUserId(null);return;
   }
   try{
