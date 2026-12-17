@@ -19,7 +19,12 @@ Deno.serve(async (req: Request) => {
   const bearer = req.headers.get("Authorization") ?? "";
   const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
   if (!token) return json(401, { error: "authentication_required" });
-  const caller = createClient(url, anon, { auth: { autoRefreshToken: false, persistSession: false } });
+  const caller = createClient(url, anon, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    // getUser(token) validates the caller, while subsequent RPCs also need the
+    // caller JWT so auth.uid() is populated inside get_legal_consent_status().
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
   const { data: auth, error: authError } = await caller.auth.getUser(token);
   if (authError || !auth.user) return json(401, { error: "invalid_session" });
   const { data: legal, error: legalError } = await caller.rpc("get_legal_consent_status");
