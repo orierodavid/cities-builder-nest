@@ -266,21 +266,22 @@ function UsersPage() {
   setSelectedEstate(estateId);
   if(estateId){
    const approvalEstateIds=admin?list.map(x=>x.id):[...new Set((ownMemberships||[]).filter((x:{membership_role:string})=>x.membership_role==="facility_manager").map((x:{estate_id:string})=>x.estate_id))].filter(id=>list.some(x=>x.id===id));
-   const pendingResults=await Promise.all(approvalEstateIds.map(async id=>{
-    const estate=list.find(x=>x.id===id);
-    const {data,error}=await supabase.functions.invoke("resident-approval",{body:{action:"list",estateId:id}});
-    return {error:Boolean(error||data?.error),pending:((data?.pending||[]) as Omit<PendingResident,"estateId"|"estateName">[]).map(person=>({...person,estateId:id,estateName:estate?.name||"Estate"}))};
-   }));
+   const [pendingResults,venueApprovalResult,memberResult]=await Promise.all([
+    Promise.all(approvalEstateIds.map(async id=>{
+     const estate=list.find(x=>x.id===id);
+     const {data,error}=await supabase.functions.invoke("resident-approval",{body:{action:"list",estateId:id}});
+     return {error:Boolean(error||data?.error),pending:((data?.pending||[]) as Omit<PendingResident,"estateId"|"estateName">[]).map(person=>({...person,estateId:id,estateName:estate?.name||"Estate"}))};
+    })),
+    supabase.from("estate_events").select("id,title,venue,starts_at,created_at,venue_approval_publish_requested")
+     .eq("estate_id",estateId).eq("venue_approval_status","pending").order("venue_approval_requested_at",{ascending:true}),
+    supabase.from("estate_memberships").select("id,estate_id,user_id,membership_role,status,created_at")
+     .in("estate_id",list.map(x=>x.id)).order("created_at",{ascending:false})
+   ]);
    if(pendingResults.some(result=>result.error)){setPendingResidents(pendingResults.flatMap(result=>result.pending));setError("Some pending resident approvals could not be loaded. Please refresh.");}
    else setPendingResidents(pendingResults.flatMap(result=>result.pending));
-   const {data:venueApprovalData,error:venueApprovalError}=await supabase.from("estate_events")
-    .select("id,title,venue,starts_at,created_at,venue_approval_publish_requested")
-    .eq("estate_id",estateId).eq("venue_approval_status","pending").order("venue_approval_requested_at",{ascending:true});
-   if(venueApprovalError){setPendingVenueEvents([]);setError("Pending venue approvals could not be loaded. Please refresh.");}
-   else setPendingVenueEvents((venueApprovalData||[]) as typeof pendingVenueEvents);
-   const {data:memberData,error:memberError}=await supabase.from("estate_memberships")
-    .select("id,estate_id,user_id,membership_role,status,created_at")
-    .in("estate_id",list.map(x=>x.id)).order("created_at",{ascending:false});
+   if(venueApprovalResult.error){setPendingVenueEvents([]);setError("Pending venue approvals could not be loaded. Please refresh.");}
+   else setPendingVenueEvents((venueApprovalResult.data||[]) as typeof pendingVenueEvents);
+   const {data:memberData,error:memberError}=memberResult;
    if(memberError){
     setMemberships([]);
     setError("Estate access was verified, but user memberships could not be loaded.");
