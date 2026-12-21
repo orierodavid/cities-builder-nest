@@ -64,7 +64,7 @@ export default function LandingPage() {
           <p>Purpose-built apps give residents and security teams clear, role-specific tools. Residents also create and manage their own events inside the resident app—there is no separate event-organiser app.</p>
         </div>
         <div className="mobile-app-grid">
-          <article className="mobile-app-card">
+          <article className="mobile-app-card resident-app-card">
             <div className="mobile-app-visual resident-visual">
               <img src="/cb-nest-residents-v2.webp" alt="CB Nest resident mobile app: estate dashboard, wallet, visitor management and resident services" loading="lazy" />
             </div>
