@@ -66,17 +66,13 @@ export default function LandingPage() {
         <div className="mobile-app-grid">
           <article className="mobile-app-card">
             <div className="mobile-app-visual resident-visual">
-              <div className="reference-crop resident-reference" role="img" aria-label="Resident app screens: resident home, generate visitor code and service charges">
-                <img src="/CB%20Nest_%20Smarter%20Estate%20Living.png" alt="" loading="lazy" />
-              </div>
+              <img src="/cb-nest-residents.webp" alt="CB Nest resident mobile app: estate dashboard, wallet, visitor management and resident services" loading="lazy" />
             </div>
             <div className="mobile-app-copy"><span className="app-kicker">Mobile app</span><h3>For Residents</h3><p>Manage visitors, service charges, payments, maintenance requests and estate updates from the resident app.</p><ul><li>Visitor access codes</li><li>Service charges and payment history</li><li>Maintenance and estate announcements</li><li>Create events and manage invitations</li></ul></div>
           </article>
           <article className="mobile-app-card">
             <div className="mobile-app-visual security-visual">
-              <div className="reference-crop security-reference" role="img" aria-label="Security app screens: security home, QR visitor verification and visitor details">
-                <img src="/CB%20Nest_%20Smarter%20Estate%20Living.png" alt="" loading="lazy" />
-              </div>
+              <img src="/cb-nest-security.webp" alt="CB Nest visitor access workflow: pre-approve visitors and generate access codes" loading="lazy" />
             </div>
             <div className="mobile-app-copy"><span className="app-kicker">Mobile app</span><h3>For Security</h3><p>Verify visitor QR codes, review visitor details and manage entry decisions through a dedicated security workflow.</p><ul><li>QR code scanning</li><li>Visitor details and verification</li><li>Approve or deny entry</li><li>Visitor entry and exit records</li></ul></div>
           </article>
