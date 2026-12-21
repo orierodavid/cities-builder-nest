@@ -94,3 +94,25 @@
 .cb-landing .security-visual{background:#080808}
 @media(max-width:860px){.cb-landing .mobile-app-card{grid-template-columns:minmax(165px,.8fr) minmax(0,1.2fr)}.cb-landing .mobile-app-visual{max-height:400px}}
 @media(max-width:640px){.cb-landing .mobile-app-card{grid-template-columns:minmax(112px,.78fr) minmax(0,1.22fr);gap:12px}.cb-landing .mobile-app-visual{max-height:300px}}
+
+
+/* Keep the resident and security promo screenshots fully visible.
+   Let each image define its own natural height instead of fitting it into
+   a capped portrait frame, which can make the supplied artwork look cropped. */
+.cb-landing .mobile-app-visual{
+  display:block;
+  height:auto;
+  aspect-ratio:auto;
+  max-height:none;
+  min-height:0;
+  overflow:visible;
+  background:#080808;
+}
+.cb-landing .mobile-app-visual img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  object-fit:initial;
+  object-position:initial;
+}
