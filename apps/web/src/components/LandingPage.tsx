@@ -66,7 +66,7 @@ export default function LandingPage() {
         <div className="mobile-app-grid">
           <article className="mobile-app-card">
             <div className="mobile-app-visual resident-visual">
-              <img src="/cb-nest-residents.webp" alt="CB Nest resident mobile app: estate dashboard, wallet, visitor management and resident services" loading="lazy" />
+              <img src="/cb-nest-residents-v2.webp" alt="CB Nest resident mobile app: estate dashboard, wallet, visitor management and resident services" loading="lazy" />
             </div>
             <div className="mobile-app-copy"><span className="app-kicker">Mobile app</span><h3>For Residents</h3><p>Manage visitors, service charges, payments, maintenance requests and estate updates from the resident app.</p><ul><li>Visitor access codes</li><li>Service charges and payment history</li><li>Maintenance and estate announcements</li><li>Create events and manage invitations</li></ul></div>
           </article>
