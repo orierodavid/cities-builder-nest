@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const migrationPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  "../../../supabase/migrations/20261201150000_allow_pending_resident_apartment_registration.sql",
+  "../../../supabase/migrations/20261201134921_allow_pending_resident_apartment_registration.sql",
 );
 
 test("pending residents can receive their apartment only through the service-role registration RPC", async () => {
